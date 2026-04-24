@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SurabayaEats — Makanan Hits Surabaya</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage:        #7d9b76;
+      --sage-dark:   #5a7a52;
+      --sage-deeper: #3d5c36;
+      --pastel:      #c8dbc4;
+      --pastel-light:#e4efe2;
+      --pastel-pale: #f2f7f1;
+      --white:       #fafdf9;
+      --black:       #1e2b1c;
+      --mid:         #5c7259;
+      --muted:       #8aab85;
+      --font-display:'Playfair Display', Georgia, serif;
+      --font-body:   'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-body); background: var(--white); color: var(--black); overflow-x: hidden; }
+
+    [data-aos] { opacity:0; transform:translateY(28px); transition: opacity .65s ease, transform .65s ease; }
+    [data-aos].visible { opacity:1; transform:translateY(0); }
+
+  
+    nav {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 48px; height:64px;
+      background:var(--white); border-bottom:1.5px solid var(--pastel);
+      position:sticky; top:0; z-index:100;
+    }
+    .nav-links { display:flex; gap:28px; list-style:none; }
+    .nav-links a { text-decoration:none; color:var(--black); font-size:14px; font-weight:400; transition:color .2s; }
+    .nav-links a:hover { color:var(--sage); }
+
+    .nav-logo {
+      font-family:var(--font-display); font-size:20px; font-weight:900;
+      letter-spacing:1px; color:var(--sage-dark);
+      position:absolute; left:50%; transform:translateX(-50%);
+    }
+    .nav-logo span { color:var(--sage); }
+
+    .nav-cta {
+      background:var(--sage); color:var(--white) !important;
+      padding:9px 22px; font-size:13px; font-weight:600;
+      border:none; cursor:pointer; text-decoration:none;
+      border-radius:2px; transition:background .2s;
+    }
+    .nav-cta:hover { background:var(--sage-dark); }
+
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:4px; }
+    .hamburger span { width:22px; height:2px; background:var(--black); display:block; }
+
+  
+    .mobile-nav {
+      display:none; position:fixed; inset:0;
+      background:var(--pastel-pale); z-index:200;
+      flex-direction:column; align-items:center; justify-content:center; gap:32px;
+    }
+    .mobile-nav.open { display:flex; }
+    .mobile-nav a { font-family:var(--font-display); font-size:26px; color:var(--black); text-decoration:none; }
+    .mobile-nav .close-btn { position:absolute; top:20px; right:22px; font-size:26px; cursor:pointer; background:none; border:none; color:var(--black); }
+
+  
+    .hero {
+      display:grid; grid-template-columns:1fr 1fr;
+      min-height:88vh; padding:60px 48px 48px; gap:48px; align-items:center;
+      background:linear-gradient(150deg, var(--pastel-pale) 60%, var(--pastel-light) 100%);
+    }
+
+    .hero-text h1 {
+      font-family:var(--font-display);
+      font-size:clamp(36px,5vw,62px); font-weight:900; line-height:1.1; margin-bottom:20px;
+    }
+    .hero-text h1 em { font-style:italic; color:var(--sage-dark); }
+    .hero-text p { font-size:15px; color:var(--mid); line-height:1.75; max-width:360px; margin-bottom:32px; }
+
+    .btn-primary {
+      display:inline-block; background:var(--sage); color:var(--white);
+      padding:14px 30px; font-size:14px; font-weight:600;
+      text-decoration:none; border:2px solid var(--sage); border-radius:2px;
+      transition:background .25s, color .25s;
+    }
+    .btn-primary:hover { background:transparent; color:var(--sage-dark); border-color:var(--sage-dark); }
+
+    .hero-visual { position:relative; height:460px; }
+
+    .hero-window {
+      position:absolute; top:0; left:0; width:72%; height:72%;
+      background:var(--white); border:1.5px solid var(--pastel); overflow:hidden;
+      box-shadow:8px 12px 32px rgba(93,130,88,.12);
+    }
+    .hero-window-bar { background:var(--pastel); height:28px; display:flex; align-items:center; gap:6px; padding:0 10px; }
+    .dot { width:9px; height:9px; border-radius:50%; background:var(--sage); display:inline-block; }
+    .dot:nth-child(2) { background:var(--pastel-pale); border:1px solid var(--sage); }
+    .dot:nth-child(3) { background:var(--muted); }
+
+    .hero-window-body {
+      width:100%; height:calc(100% - 28px);
+      background:linear-gradient(135deg,var(--pastel-light) 0%,var(--pastel) 100%);
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+
+    .hero-window-body img {
+      width:100%; height:100%; object-fit:cover;
+    }
+    .hero-placeholder {
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+    }
+    .hero-placeholder .food-icon { font-size:56px; }
+    .hero-placeholder span { font-size:13px; color:var(--sage-dark); font-weight:600; }
+
+    .geo-rect { position:absolute; right:0; top:30px; width:38%; height:50%; background:var(--pastel-light); border:1.5px solid var(--pastel); }
+    .geo-circle-outline { position:absolute; right:-20px; bottom:80px; width:100px; height:100px; border-radius:50%; border:2.5px solid var(--sage); }
+    .geo-tri { position:absolute; right:40px; top:120px; width:0; height:0; border-left:50px solid transparent; border-bottom:70px solid var(--sage); opacity:.2; }
+
+  
+    .publication {
+      background:var(--sage-deeper); color:var(--white);
+      padding:64px 48px; text-align:center; position:relative; overflow:hidden;
+    }
+    .pub-circle { position:absolute; right:60px; top:30px; width:90px; height:90px; border-radius:50%; border:2px solid rgba(255,255,255,.2); }
+    .pub-circle-fill { position:absolute; right:80px; top:50px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.07); }
+    .publication h2 { font-family:var(--font-display); font-size:clamp(18px,3vw,26px); font-weight:400; margin-bottom:14px; }
+    .publication p { font-size:14px; color:rgba(255,255,255,.65); max-width:500px; margin:0 auto 36px; line-height:1.75; }
+
+    .logo-strip { display:flex; justify-content:center; gap:16px; flex-wrap:wrap; }
+    .logo-pill {
+      background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18);
+      width:110px; height:38px; border-radius:3px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:600; color:rgba(255,255,255,.7); transition:background .2s;
+    }
+    .logo-pill:hover { background:rgba(255,255,255,.2); }
+    .pub-arrow { position:absolute; right:24px; bottom:24px; width:28px; height:28px; border-radius:50%; background:var(--pastel); }
+
+  
+    .feature-1 {
+      display:grid; grid-template-columns:1fr 1fr;
+      padding:88px 48px; gap:64px; align-items:center;
+      background:var(--pastel-pale);
+    }
+    .feature-1-text h3 { font-family:var(--font-display); font-size:clamp(18px,2.5vw,24px); font-weight:700; margin-bottom:14px; color:var(--sage-dark); }
+    .feature-1-text p { font-size:14px; color:var(--mid); line-height:1.75; margin-bottom:22px; }
+    .feature-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .feature-list li { font-size:14px; color:var(--black); display:flex; align-items:center; gap:10px; }
+    .feature-list li::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--sage); flex-shrink:0; }
+  
+    .feature-1-visual { position:relative; height:320px; }
+    .f1-dot { position:absolute; top:-10px; right:60px; width:18px; height:18px; border-radius:50%; background:var(--sage); }
+    .f1-square { position:absolute; bottom:60px; left:60px; width:100px; height:100px; background:var(--sage-dark); }
+    .f1-tri { position:absolute; bottom:60px; left:160px; width:0; height:0; border-left:60px solid transparent; border-bottom:100px solid var(--sage); }
+    .f1-circle { position:absolute; bottom:0; left:100px; width:100px; height:100px; border-radius:50%; border:2.5px solid var(--sage-dark); }
+    .f1-rect-out { position:absolute; top:20px; right:0; width:140px; height:120px; border:2px solid var(--sage); }
+    .f1-rect-black { position:absolute; top:0; right:60px; width:90px; height:90px; background:var(--sage-dark); }
+
+    .f1-img-overlay {
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .f1-img-overlay img {
+      width:220px; height:220px; object-fit:cover; border-radius:4px;
+      box-shadow:0 12px 32px rgba(61,92,54,.25);
+      position:relative; z-index:2;
+    }
+
+    .feature-2 {
+      display:grid; grid-template-columns:1fr 1fr;
+      background:var(--sage-dark); color:var(--white); min-height:380px;
+    }
+    .feature-2-img {
+      background:var(--sage-deeper);
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+
+    .feature-2-img img { width:100%; height:100%; object-fit:cover; }
+
+    .f2-white-rect {
+      width:62%; height:62%; background:var(--pastel-light);
+      display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px;
+    }
+    .f2-white-rect .food-icon2 { font-size:48px; }
+    .f2-white-rect span { font-size:12px; color:var(--sage-dark); font-weight:600; }
+
+    .feature-2-text { padding:64px 52px; display:flex; flex-direction:column; justify-content:center; position:relative; }
+    .f2-dot { position:absolute; top:40px; right:50px; width:12px; height:12px; border-radius:50%; background:var(--pastel); }
+    .feature-2-text h3 { font-family:var(--font-display); font-size:clamp(18px,2.5vw,26px); font-weight:700; margin-bottom:16px; }
+    .feature-2-text p { font-size:14px; color:rgba(255,255,255,.7); line-height:1.75; margin-bottom:28px; }
+
+    .btn-outline-white {
+      display:inline-block; border:1.5px solid var(--pastel); color:var(--white);
+      padding:10px 24px; font-size:13px; font-weight:600;
+      text-decoration:none; width:fit-content; border-radius:2px;
+      transition:background .2s, color .2s;
+    }
+    .btn-outline-white:hover { background:var(--pastel); color:var(--sage-deeper); }
+
+    .value-prop {
+      display:grid; grid-template-columns:1fr 1fr;
+      padding:88px 48px; gap:60px; align-items:center; background:var(--white);
+    }
+    .vp-text h2 { font-family:var(--font-display); font-size:clamp(22px,3vw,34px); font-weight:700; margin-bottom:16px; line-height:1.25; }
+    .vp-text h2 em { font-style:italic; color:var(--sage); }
+    .vp-text .vp-main-p { font-size:15px; color:var(--mid); line-height:1.75; margin-bottom:18px; }
+    .vp-text .vp-sub-p { font-size:13px; color:var(--muted); line-height:1.7; margin-bottom:24px; }
+    .vp-author { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:var(--sage-dark); }
+
+    .vp-avatar { width:34px; height:34px; border-radius:50%; background:var(--sage); overflow:hidden; }
+    .vp-avatar img { width:100%; height:100%; object-fit:cover; }
+
+    .vp-image {
+      height:300px;
+      background:linear-gradient(135deg, var(--pastel) 0%, var(--sage) 100%);
+      border-radius:2px; border:1px solid var(--pastel);
+      display:flex; align-items:center; justify-content:center; font-size:64px;
+      overflow:hidden;
+    }
+    .vp-image img { width:100%; height:100%; object-fit:cover; border-radius:2px; }
+
+    .testimonial { background:var(--sage-deeper); color:var(--white); padding:88px 48px; text-align:center; }
+    .testimonial blockquote {
+      font-family:var(--font-display); font-size:clamp(16px,2.5vw,22px);
+      font-style:italic; font-weight:400; max-width:720px; margin:0 auto 30px; line-height:1.65;
+    }
+
+    .testimonial-avatar { width:46px; height:46px; border-radius:50%; background:var(--pastel); margin:0 auto 14px; overflow:hidden; }
+    .testimonial-avatar img { width:100%; height:100%; object-fit:cover; }
+    .testimonial cite { font-size:13px; color:rgba(255,255,255,.55); font-style:normal; }
+
+    .blog-section { padding:88px 48px; text-align:center; background:var(--pastel-pale); }
+    .blog-section h2 { font-family:var(--font-display); font-size:clamp(22px,3vw,34px); font-weight:700; margin-bottom:12px; }
+    .blog-section > p { font-size:14px; color:var(--mid); max-width:520px; margin:0 auto 52px; line-height:1.75; }
+
+    .cards-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; text-align:left; }
+
+    .card { background:var(--white); border:1px solid var(--pastel); border-radius:2px; overflow:hidden; transition:transform .3s, box-shadow .3s; }
+    .card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(93,130,88,.15); }
+
+    .card-img {
+      height:200px;
+      background:linear-gradient(135deg,var(--sage-dark) 0%,var(--sage) 100%);
+      display:flex; align-items:center; justify-content:center; font-size:52px;
+      overflow:hidden;
+    }
+    .card-img img { width:100%; height:100%; object-fit:cover; }
+
+    .card-body { padding:20px; }
+    .card-body .card-tag { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--sage); margin-bottom:8px; }
+    .card-body h4 { font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:10px; line-height:1.35; }
+    .card-body p { font-size:13px; color:var(--mid); line-height:1.6; margin-bottom:16px; }
+    .card-body a { font-size:13px; color:var(--sage-dark); font-weight:600; text-decoration:none; border-bottom:1.5px solid var(--sage); padding-bottom:1px; transition:color .2s; }
+    .card-body a:hover { color:var(--sage-deeper); }
+
+    footer { background:var(--sage-deeper); color:var(--white); padding:60px 48px 28px; }
+    .footer-grid { display:grid; grid-template-columns:1.5fr 2fr 1fr 1fr; gap:40px; margin-bottom:48px; }
+
+    .footer-brand .brand-name { font-family:var(--font-display); font-size:22px; font-weight:900; letter-spacing:3px; margin-bottom:12px; color:var(--pastel-light); }
+    .footer-brand p { font-size:13px; color:rgba(255,255,255,.45); line-height:1.65; }
+
+    .footer-blog h4, .footer-col h4 { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--pastel); margin-bottom:14px; }
+    .footer-blog h3 { font-family:var(--font-display); font-size:17px; font-weight:700; margin-bottom:12px; line-height:1.4; }
+    .footer-blog p { font-size:13px; color:rgba(255,255,255,.5); line-height:1.65; }
+
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .footer-col ul a { text-decoration:none; color:rgba(255,255,255,.6); font-size:13px; transition:color .2s; }
+    .footer-col ul a:hover { color:var(--pastel-light); }
+
+    .footer-bottom {
+      border-top:1px solid rgba(255,255,255,.1); padding-top:20px;
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:12px; color:rgba(255,255,255,.35); flex-wrap:wrap; gap:10px;
+    }
+    .footer-bottom a { color:rgba(255,255,255,.35); text-decoration:none; }
+    .footer-bottom a:hover { color:var(--pastel-light); }
+
+    @media (max-width:900px) {
+      .hero, .feature-1, .value-prop { grid-template-columns:1fr; }
+      .hero-visual, .feature-1-visual { height:240px; }
+      .feature-2 { grid-template-columns:1fr; }
+      .feature-2-img { height:240px; }
+      .cards-grid { grid-template-columns:1fr 1fr; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+      .nav-links, .nav-cta { display:none; }
+      .hamburger { display:flex; }
+      .nav-logo { position:static; transform:none; }
+      nav { justify-content:space-between; }
+    }
+    @media (max-width:600px) {
+      nav, .hero, .feature-1, .value-prop,
+      .blog-section, .publication, .testimonial { padding-left:20px; padding-right:20px; }
+      .cards-grid { grid-template-columns:1fr; }
+      .footer-grid { grid-template-columns:1fr; }
+      footer { padding:40px 20px 20px; }
+      .feature-2-text { padding:36px 24px; }
+      .hero { padding-top:40px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <ul class="nav-links">
+    <li><a href="#">Menu</a></li>
+    <li><a href="#">Lokasi</a></li>
+    <li><a href="#">Rekomendasi</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="nav-logo">Surabaya<span>Eats</span></div>
+  <a href="#" class="nav-cta">Jelajahi</a>
+  <button class="hamburger" onclick="document.querySelector('.mobile-nav').classList.add('open')" aria-label="Buka Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-nav">
+  <button class="close-btn" onclick="document.querySelector('.mobile-nav').classList.remove('open')">✕</button>
+  <a href="#">Menu</a>
+  <a href="#">Lokasi</a>
+  <a href="#">Rekomendasi</a>
+  <a href="#">Blog</a>
+  <a href="#" style="font-size:15px;background:var(--sage);color:var(--white);padding:12px 36px;border-radius:2px;">Jelajahi</a>
+</div>
+
+
+<section class="hero">
+  <div class="hero-text" data-aos>
+    <h1>Kuliner <em>Hits</em><br>Kota Surabaya</h1>
+    <p>Temukan pengalaman kuliner terbaik di Kota Pahlawan — dari rawon legendaris hingga dessert kekinian yang wajib kamu coba.</p>
+    <a href="#" class="btn-primary">Mulai Jelajahi</a>
+  </div>
+
+  <div class="hero-visual" data-aos>
+    <div class="hero-window">
+      <div class="hero-window-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="hero-window-body">
+
+        
+        <img src="images/hero-rawon.jpg" alt="Rawon Setan Surabaya">
+
+      </div>
+    </div>
+    <div class="geo-rect"></div>
+    <div class="geo-circle-outline"></div>
+    <div class="geo-tri"></div>
+  </div>
+</section>
+
+
+<section class="publication">
+  <div class="pub-circle"></div>
+  <div class="pub-circle-fill"></div>
+  <h2>Diliput Oleh Media Terkemuka</h2>
+  <p>SurabayaEats telah dipercaya oleh ribuan foodie dan diliput oleh berbagai media kuliner ternama di Indonesia sebagai panduan kuliner Surabaya terlengkap.</p>
+  <div class="logo-strip">
+
+    
+    <div class="logo-pill">Tempo</div>
+    <div class="logo-pill">Kompas</div>
+    <div class="logo-pill">Detik Food</div>
+    <div class="logo-pill">IDN Times</div>
+    <div class="logo-pill">Tribun</div>
+
+  </div>
+  <div class="pub-arrow"></div>
+</section>
+
+<section class="feature-1">
+  <div class="feature-1-text" data-aos>
+    <h3>Rawon — Sup Hitam Legendaris Surabaya</h3>
+    <p>Rawon adalah ikon kuliner Surabaya yang wajib dicoba. Kuah hitam pekat dari kluwek menghadirkan rasa gurih dan unik yang tak tertandingi, disajikan dengan nasi putih dan sambal terasi.</p>
+    <ul class="feature-list">
+      <li>Rawon Setan Jl. Kayoon — buka 24 jam</li>
+      <li>Rawon Nguling — resep otentik sejak 1947</li>
+      <li>Rawon Pak Pangat — favorit wisatawan lokal</li>
+    </ul>
+  </div>
+
+  <div class="feature-1-visual" data-aos>
+    <div class="f1-dot"></div>
+    <div class="f1-rect-black"></div>
+    <div class="f1-rect-out"></div>
+    <div class="f1-square"></div>
+    <div class="f1-tri"></div>
+    <div class="f1-circle"></div>
+
+  
+  </div>
+</section>
+
+<section class="feature-2">
+  <div class="feature-2-img">
+
+    
+    <img src="images/lontong-balap.jpg" alt="Lontong Balap">
+
+  </div>
+  <div class="feature-2-text" data-aos>
+    <div class="f2-dot"></div>
+    <h3>Lontong Balap yang Menggugah Selera</h3>
+    <p>Lontong balap adalah sajian khas Surabaya berupa lontong, tauge, tahu, lentho goreng, dan kuah gurih, disiram petis udang yang khas. Satu porsi selalu terasa kurang!</p>
+    <a href="#" class="btn-outline-white">Lihat Lokasi</a>
+  </div>
+</section>
+
+<section class="value-prop">
+  <div class="vp-text" data-aos>
+    <h2>Semua Kuliner <em>Hits</em> Surabaya dalam Satu Platform</h2>
+    <p class="vp-main-p">Dari warung legendaris hingga kafe modern yang viral di media sosial, SurabayaEats menghadirkan panduan kuliner paling lengkap dengan ulasan jujur dari para foodie lokal.</p>
+    <p class="vp-sub-p">"Saya tidak perlu bingung lagi mau makan di mana kalau lagi di Surabaya. SurabayaEats selalu punya rekomendasi yang tepat dan akurat sesuai selera."</p>
+    <div class="vp-author">
+      <div class="vp-avatar">
+  <img src="images/avatar-dina.jpg" alt="Dina Rahayu">
+</div>
+      
+      <span>Dina Rahayu, Food Blogger Surabaya</span>
+    </div>
+  </div>
+
+  
+
+    <div class="vp-image">
+      <img src="images/sate-klopo.jpg" alt="Sate Klopo Surabaya">
+    </div>
+
+  <div class="vp-image">
+      <img src="images/sate-klopo2.jpg" alt="Sate Klopo Surabaya">
+    </div>
+</section>
+
+
+<section class="testimonial">
+  <blockquote data-aos>
+    "Surabaya punya kekayaan kuliner yang luar biasa — setiap sudut kota menyimpan cita rasa yang tak terlupakan dan selalu bikin kangen."
+  </blockquote>
+
+<div class="testimonial-avatar">
+  <img src="images/avatar-ragil.jpg" alt="Chef Ragil">
+</div>
+  
+  <cite>Chef Ragil Imam Wibowo, Kuliner Nusantara</cite>
+</section>
+
+
+<section class="blog-section">
+  <h2 data-aos>Makanan Hits Surabaya yang Wajib Dicoba</h2>
+  <p data-aos>Dari sarapan pagi hingga makan malam, Surabaya selalu punya pilihan kuliner yang memanjakan lidah dengan cita rasa otentik dan kekinian.</p>
+
+  <div class="cards-grid">
+
+    <!-- Card 1 -->
+    <div class="card" data-aos>
+      <div class="card-img">
+        
+          <img src="images/rujak-cingur.jpg" alt="Rujak Cingur">
+    
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Seafood Khas</div>
+        <h4>Rujak Cingur — Perpaduan Unik yang Ikonik</h4>
+        <p>Irisan buah segar berpadu dengan cingur sapi dan saus petis yang kuat. Kuliner ini hanya bisa kamu temukan di Surabaya!</p>
+        <a href="#">Baca Selengkapnya</a>
+      </div>
+    </div>
+
+    
+    <div class="card" data-aos>
+      <div class="card-img">
+        
+        <img src="images/semanggi.jpg" alt="Semanggi Surabaya">
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Street Food</div>
+        <h4>Semanggi Surabaya — Camilan Tradisional Langka</h4>
+        <p>Daun semanggi dikukus dan disiram bumbu kacang manis pedas. Dijajakan oleh para perempuan dengan bakul di kepala.</p>
+        <a href="#">Baca Selengkapnya</a>
+      </div>
+    </div>
+
+    <div class="card" data-aos>
+      <div class="card-img">
+        
+        <img src="images/dessert-viral.jpg" alt="Dessert Viral Surabaya">
+      </div>
+      <div class="card-body">
+        <div class="card-tag">Kekinian</div>
+        <h4>Es Campur & Dessert Viral di Surabaya</h4>
+        <p>Dari es teler legendaris hingga boba dan dessert box kekinian yang hits di Instagram — Surabaya selalu update tren kuliner.</p>
+        <a href="#">Baca Selengkapnya</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="brand-name">SURABAYA<br>EATS</div>
+      <p>Panduan kuliner terlengkap dan terpercaya untuk menjelajahi cita rasa asli Kota Surabaya.</p>
+    </div>
+    <div class="footer-blog">
+      <h4>Artikel Terbaru</h4>
+      <h3>10 Warung Legendaris Surabaya yang Masih Eksis!</h3>
+      <p>Dari rawon hingga soto, warung-warung ini telah berdiri puluhan tahun dan tetap ramai dikunjungi karena cita rasanya yang tidak pernah berubah dan selalu memanjakan lidah para pelanggan setia mereka.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Kategori</h4>
+      <ul>
+        <li><a href="#">Makanan Berat</a></li>
+        <li><a href="#">Street Food</a></li>
+        <li><a href="#">Dessert & Minuman</a></li>
+        <li><a href="#">Seafood</a></li>
+        <li><a href="#">Kafe & Kekinian</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Tentang</h4>
+      <ul>
+        <li><a href="#">Tentang Kami</a></li>
+        <li><a href="#">Kontak</a></li>
+        <li><a href="#">Daftarkan Resto</a></li>
+        <li><a href="#">Partnership</a></li>
+        <li><a href="#">Karir</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 — 2026 SurabayaEats</span>
+    <span><a href="#">Privasi</a> — <a href="#">Syarat & Ketentuan</a></span>
+  </div>
+</footer>
+
+<script>
+
+  const els = document.querySelectorAll('[data-aos]');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  els.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
